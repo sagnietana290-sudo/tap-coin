@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0d0b24">
+    <title>Tap Coin</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- ================= LOGIN / REGISTER / FORGOT ================= -->
+    <section id="authScreen">
+        <div class="authCard">
+            <div class="logo">★</div>
+            <h1>Tap Coin</h1>
+            <p class="sub">Tap fast. Build combos. Climb the ranking.</p>
+
+            <!-- LOGIN -->
+            <div id="panelLogin">
+                <input id="loginUser" type="text" placeholder="Username" autocomplete="username">
+                <div class="pw">
+                    <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
+                    <button type="button" class="eye" data-target="loginPass">👁</button>
+                </div>
+                <button id="loginBtn" class="primary">Login</button>
+                <div class="links">
+                    <a href="#" id="goForgot">Forgot password?</a>
+                    <a href="#" id="goRegister">Create account</a>
+                </div>
+            </div>
+
+            <!-- REGISTER -->
+            <div id="panelRegister" class="hidden">
+                <input id="regUser" type="text" placeholder="Username (3-20 letters, numbers, _)" autocomplete="username">
+                <div class="pw">
+                    <input id="regPass" type="password" placeholder="Password (6+ characters)" autocomplete="new-password">
+                    <button type="button" class="eye" data-target="regPass">👁</button>
+                </div>
+                <label class="small">Recovery question (to reset your password if you forget it)</label>
+                <select id="regQuestion"></select>
+                <input id="regAnswer" type="text" placeholder="Your answer" autocomplete="off">
+                <button id="registerBtn" class="primary">Create account</button>
+                <div class="links">
+                    <a href="#" class="backLogin">← Back to login</a>
+                </div>
+            </div>
+
+            <!-- FORGOT PASSWORD -->
+            <div id="panelForgot" class="hidden">
+                <h2>Reset password</h2>
+                <div id="forgotStep1">
+                    <input id="forgotUser" type="text" placeholder="Your username" autocomplete="username">
+                    <button id="forgotFindBtn" class="primary">Find my account</button>
+                </div>
+                <div id="forgotStep2" class="hidden">
+                    <p class="question" id="forgotQuestion"></p>
+                    <input id="forgotAnswer" type="text" placeholder="Your answer" autocomplete="off">
+                    <div class="pw">
+                        <input id="forgotNew" type="password" placeholder="New password (6+ characters)" autocomplete="new-password">
+                        <button type="button" class="eye" data-target="forgotNew">👁</button>
+                    </div>
+                    <button id="forgotResetBtn" class="primary">Set new password</button>
+                </div>
+                <div class="links">
+                    <a href="#" class="backLogin">← Back to login</a>
+                </div>
+            </div>
+
+            <p id="authMsg" class="msg"></p>
+        </div>
+    </section>
+
+    <!-- ================= THE GAME ================= -->
+    <main id="app" class="hidden">
+
+        <header id="topBar">
+            <div class="who">
+                <div class="avatar" id="avatar">?</div>
+                <div>
+                    <div class="whoName" id="userLabel"></div>
+                    <div class="whoSub" id="perHour">+0 / hour</div>
+                </div>
+            </div>
+            <div class="chip">🪙 <span id="chipBalance">0</span></div>
+        </header>
+
+        <!-- TAP -->
+        <section id="view-tap" class="view">
+            <div class="bigBalance">
+                <span class="coinMini">★</span>
+                <span id="balance">0</span>
+            </div>
+            <div class="comboRow">
+                <div id="multiplier" class="comboBadge">x1</div>
+                <div id="speed" class="speedText">0.0 taps/sec</div>
+            </div>
+            <div id="comboBarBox"><div id="comboBar"></div></div>
+
+            <div class="coinWrap">
+                <button id="coin" aria-label="Tap the coin"><span class="ring">★</span></button>
+            </div>
+
+            <div class="energyBox">
+                <div class="energyTop">
+                    <span>⚡ Energy</span>
+                    <span id="energyText">500 / 500</span>
+                </div>
+                <div class="barOuter"><div id="energyBar"></div></div>
+            </div>
+        </section>
+
+        <!-- BOOST -->
+        <section id="view-boost" class="view hidden">
+            <h2 class="title">Boost</h2>
+            <p class="hint">Spend coins to earn faster.</p>
+            <div id="boostList"></div>
+        </section>
+
+        <!-- REWARDS -->
+        <section id="view-rewards" class="view hidden">
+            <h2 class="title">Rewards</h2>
+
+            <div class="card">
+                <div class="cardHead">
+                    <div class="cardIcon">🎁</div>
+                    <div>
+                        <div class="cardTitle">Daily reward</div>
+                        <div class="cardSub" id="dailySub"></div>
+                    </div>
+                </div>
+                <div class="dots" id="dailyDots"></div>
+                <button id="dailyBtn" class="primary">Claim</button>
+            </div>
+
+            <div class="card">
+                <div class="cardHead">
+                    <div class="cardIcon">🏦</div>
+                    <div>
+                        <div class="cardTitle">Savings vault</div>
+                        <div class="cardSub">Deposit coins and earn 0.5% every hour (up to 24 hours between visits).</div>
+                    </div>
+                </div>
+                <div class="vaultNumbers">
+                    <div><span class="lbl">In vault</span><b id="vaultAmount">0</b></div>
+                    <div><span class="lbl">Interest ready</span><b id="vaultInterest" class="green">+0</b></div>
+                </div>
+                <div class="depositRow">
+                    <input id="vaultInput" type="number" inputmode="numeric" min="100" placeholder="Amount (min 100)">
+                    <button id="vaultMax" class="ghost">Max</button>
+                </div>
+                <div class="buttonRow">
+                    <button id="vaultDeposit" class="primary">Deposit</button>
+                    <button id="vaultWithdraw" class="secondary">Withdraw all</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RANKING -->
+        <section id="view-rank" class="view hidden">
+            <h2 class="title">Ranking</h2>
+            <p class="hint">Top players by total coins earned.</p>
+            <div id="myRank" class="card myRank"></div>
+            <div id="rankList"></div>
+        </section>
+
+        <!-- PROFILE -->
+        <section id="view-profile" class="view hidden">
+            <h2 class="title">Profile</h2>
+
+            <div class="card">
+                <div class="cardTitle">Your levels</div>
+                <div class="statGrid" id="levelGrid"></div>
+            </div>
+
+            <div class="card">
+                <div class="cardTitle">Recovery question</div>
+                <div class="cardSub" id="recoveryStatus"></div>
+                <div class="formBlock">
+                    <div class="pw">
+                        <input id="recPass" type="password" placeholder="Your current password" autocomplete="current-password">
+                        <button type="button" class="eye" data-target="recPass">👁</button>
+                    </div>
+                    <select id="recQuestion"></select>
+                    <input id="recAnswer" type="text" placeholder="Your answer" autocomplete="off">
+                    <button id="recSave" class="secondary">Save recovery question</button>
+                </div>
+            </div>
+
+            <button id="logoutBtn" class="danger">Logout</button>
+        </section>
+
+        <nav id="nav">
+            <button class="navBtn active" data-tab="tap"><span>⭐</span>Tap</button>
+            <button class="navBtn" data-tab="boost"><span>🚀</span>Boost</button>
+            <button class="navBtn" data-tab="rewards"><span>🎁</span>Rewards</button>
+            <button class="navBtn" data-tab="rank"><span>🏆</span>Ranking</button>
+            <button class="navBtn" data-tab="profile"><span>👤</span>Profile</button>
+        </nav>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
